@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Monolith Factory | V10.0 Enhanced Edition</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #020205; font-family: 'Courier New', monospace; }
+        #console { 
+            position: absolute; top: 15px; left: 15px; width: 380px; 
+            background: rgba(5, 5, 10, 0.98); padding: 25px; border-radius: 4px;
+            border: 1px solid #00ff8844; color: #00ff88; z-index: 100;
+            box-shadow: 0 0 40px rgba(0,0,0,1);
+            max-height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+        #console::-webkit-scrollbar { width: 8px; }
+        #console::-webkit-scrollbar-track { background: #000; }
+        #console::-webkit-scrollbar-thumb { background: #00ff88; border-radius: 4px; }
+        
+        textarea { 
+            width: 100%; height: 380px; background: #000; color: #00ff88; 
+            border: 1px solid #1a332a; font-size: 11px; margin-top: 10px; padding: 12px; 
+            box-sizing: border-box; outline: none; line-height: 1.5;
+            scrollbar-width: thin; scrollbar-color: #00ff88 #000; resize: vertical;
+        }
+        button { 
+            width: 100%; padding: 18px; margin-top: 15px; cursor: pointer;
+            background: #00ff88; color: #000; border: none; font-weight: bold; 
+            text-transform: uppercase; letter-spacing: 3px; transition: 0.2s;
+        }
+        button:hover { background: #ffffff; box-shadow: 0 0 20px #ffffffaa; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .btn-small {
+            width: calc(50% - 5px);
+            display: inline-block;
+            padding: 12px;
+            font-size: 10px;
+        }
+        .btn-row { display: flex; gap: 10px; margin-top: 10px; }
+        
+        .label { 
+            font-size: 12px; font-weight: bold; letter-spacing: 2px; 
+            color: #00ff88; margin-bottom: 5px;
+        }
+        .status { 
+            font-size: 10px; margin-top: 15px; opacity: 0.7; 
+            line-height: 1.6;
+        }
+        .error { 
+            color: #ff4444; background: #330000; padding: 10px; 
+            margin-top: 10px; border-radius: 4px; display: none;
+        }
+        .controls {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #1a332a;
+        }
+        .control-group {
+            margin-bottom: 15px;
+        }
+        .control-group label {
+            display: block;
+            font-size: 10px;
+            margin-bottom: 5px;
+            opacity: 0.8;
+        }
+        input[type="range"] {
+            width: 100%;
+            margin-top: 5px;
+        }
+        input[type="text"] {
+            width: 100%;
+            background: #000;
+            color: #00ff88;
+            border: 1px solid #1a332a;
+            padding: 8px;
+            box-sizing: border-box;
+            outline: none;
+        }
+        select {
+            width: 100%;
+            background: #000;
+            color: #00ff88;
+            border: 1px solid #1a332a;
+            padding: 8px;
+            outline: none;
+        }
+        .preset-item {
+            background: #0a0a0a;
+            padding: 8px;
+            margin: 5px 0;
+            cursor: pointer;
+            border: 1px solid #1a332a;
+            transition: 0.2s;
+        }
+        .preset-item:hover {
+            border-color: #00ff88;
+            background: #1a332a;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="console">
+        <div class="label">TOPOLOGY FABRICATOR [V10.0 ENHANCED]</div>
+        <textarea id="blueprintInput">{
+  "floors": 45,
+  "width": 55,
+  "depth": 35,
+  "floorH": 3.2,
+  "genome": [1.0, 0.8, 1.2, 0.9],
+  "primaryStep": 5,
+  "primaryColor": "#e0e0e0",
+  "frameColor": "#333333",
+  "glassColor": "#4a6374",
+  "lightColor": "#fff5e6",
+  "lightDensity": 0.1,
+  "floorJitter": 0,
+  "facadeOffset": 1.8,
+  "mullionThick": 0.2,
+  "twist": 0,
+  "taper": 0,
+  "skyColor": "#a5c7e3",
+  "ambient": 0.6,
+  "exposure": 1.3,
+  "metalness": 0.4,
+  "roughness": 0.3,
+  "groundSize": 500,
+  "groundColor": "#1a1a1a"
+}</textarea>
+        <button id="updateBtn">INITIATE SEQUENCE</button>
+        <div class="btn-row">
+            <button class="btn-small" id="exportBtn">EXPORT</button>
+            <button class="btn-small" id="importBtn">IMPORT</button>
+        </div>
+        <div id="errorDisplay" class="error"></div>
+        <div id="factoryStats" class="status">Awaiting Neural Input...</div>
+        
+        <div class="controls">
+            <div class="label">QUICK PRESETS</div>
+            <select id="presetSelect">
+                <option value="">-- Select Preset --</option>
+                <option value="classic">Classic Tower</option>
+                <option value="twisted">Twisted Spire</option>
+                <option value="pyramid">Pyramid</option>
+                <option value="cyberpunk">Cyberpunk Mega</option>
+                <option value="organic">Organic Form</option>
+            </select>
+            
+            <div class="control-group" style="margin-top: 20px;">
+                <div class="label">ANIMATION</div>
+                <label>
+                    <input type="checkbox" id="autoRotate"> Auto Rotate
+                </label>
+                <label>
+                    Rotation Speed: <span id="rotSpeedVal">1.0</span>
+                    <input type="range" id="rotSpeed" min="0.1" max="5" step="0.1" value="1.0">
+                </label>
+            </div>
+            
+            <div class="control-group">
+                <div class="label">TIME OF DAY</div>
+                <label>
+                    Sun Position: <span id="timeVal">12</span>:00
+                    <input type="range" id="timeOfDay" min="0" max="24" step="0.5" value="12">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'https://cdn.skypack.dev/three@0.132.2';
+        import { OrbitControls } from 'https://cdn.skypack.dev/three@0.132.2/examples/jsm/controls/OrbitControls.js';
+
+        // ===== CONSTANTS =====
+        const VISUAL_CONSTANTS = {
+            FACADE_OFFSET_MULTIPLIER: 0.02,
+            FACADE_DEPTH_MULTIPLIER: 4.0,
+            PRIMARY_WIDTH_MULTIPLIER: 2.5,
+            TRANSOM_HEIGHT_RATIO: 0.7,
+            TRANSOM_HEIGHT: 0.15,
+            TRANSOM_DEPTH: 0.4,
+            SLAB_EXTRA_SIZE: 0.6,
+            SLAB_HEIGHT: 0.3,
+            CAMERA_DISTANCE_MULTIPLIER: 2.5,
+            CAMERA_HEIGHT_RATIO: 0.5,
+            LIGHT_DISTANCE_MULTIPLIER: 5.0,
+            SHADOW_MAP_SIZE: 2048,
+            MAX_FLOORS: 200,
+            MAX_WIDTH: 300,
+            MAX_DEPTH: 300,
+            MIN_FLOOR_HEIGHT: 2.0,
+            MAX_FLOOR_HEIGHT: 6.0
+        };
+
+        const PRESETS = {
+            classic: {
+                floors: 45, width: 55, depth: 35, floorH: 3.2,
+                genome: [1.0, 0.8, 1.2, 0.9], primaryStep: 5,
+                primaryColor: "#e0e0e0", frameColor: "#333333",
+                glassColor: "#4a6374", lightColor: "#fff5e6",
+                lightDensity: 0.1, floorJitter: 0, facadeOffset: 1.8,
+                mullionThick: 0.2, twist: 0, taper: 0,
+                skyColor: "#a5c7e3", ambient: 0.6, exposure: 1.3,
+                metalness: 0.4, roughness: 0.3
+            },
+            twisted: {
+                floors: 60, width: 40, depth: 40, floorH: 3.0,
+                genome: [1.0, 1.0, 1.0, 1.0], primaryStep: 4,
+                primaryColor: "#d0d0d0", frameColor: "#222222",
+                glassColor: "#2a4a5a", lightColor: "#ffe6cc",
+                lightDensity: 0.2, floorJitter: 0.05, facadeOffset: 2.0,
+                mullionThick: 0.15, twist: Math.PI * 0.5, taper: 0.1,
+                skyColor: "#8ab4d4", ambient: 0.5, exposure: 1.4,
+                metalness: 0.6, roughness: 0.2
+            },
+            pyramid: {
+                floors: 50, width: 80, depth: 80, floorH: 3.5,
+                genome: [1.2, 0.9, 1.0, 0.8], primaryStep: 6,
+                primaryColor: "#c9b896", frameColor: "#3a3020",
+                glassColor: "#3a5a7a", lightColor: "#fff8e0",
+                lightDensity: 0.05, floorJitter: 0, facadeOffset: 1.5,
+                mullionThick: 0.25, twist: 0, taper: 0.8,
+                skyColor: "#e8d4a0", ambient: 0.7, exposure: 1.5,
+                metalness: 0.3, roughness: 0.5
+            },
+            cyberpunk: {
+                floors: 70, width: 50, depth: 30, floorH: 2.8,
+                genome: [1.5, 0.6, 1.2, 0.8, 1.0, 0.7], primaryStep: 3,
+                primaryColor: "#0a0a0a", frameColor: "#00ffff",
+                glassColor: "#1a0033", lightColor: "#ff00ff",
+                lightDensity: 0.3, floorJitter: 0.15, facadeOffset: 2.5,
+                mullionThick: 0.1, twist: Math.PI * 0.25, taper: 0.05,
+                skyColor: "#0a0a1a", ambient: 0.3, exposure: 1.0,
+                metalness: 0.8, roughness: 0.1
+            },
+            organic: {
+                floors: 55, width: 45, depth: 45, floorH: 3.0,
+                genome: [1.3, 0.7, 1.5, 0.6, 1.1, 0.9], primaryStep: 7,
+                primaryColor: "#f0f0e8", frameColor: "#4a3020",
+                glassColor: "#7a9a6a", lightColor: "#fffae0",
+                lightDensity: 0.12, floorJitter: 0.2, facadeOffset: 1.6,
+                mullionThick: 0.18, twist: Math.PI * 0.15, taper: 0.15,
+                skyColor: "#c8e4f0", ambient: 0.65, exposure: 1.35,
+                metalness: 0.2, roughness: 0.6
+            }
+        };
+
+        /**
+         * TowerFactory - Procedural architecture generator using instanced meshes
+         * Generates buildings from parametric blueprints with genome-based facade patterns
+         */
+        class TowerFactory {
+            constructor(scene) {
+                this.scene = scene;
+                this.group = new THREE.Group();
+                this.scene.add(this.group);
+
+                // Reusable matrix composition objects (prevents GC)
+                this._m = new THREE.Matrix4();
+                this._p = new THREE.Vector3();
+                this._q = new THREE.Quaternion();
+                this._s = new THREE.Vector3(1, 1, 1);
+                this._e = new THREE.Euler();
+
+                // Shared geometries
+                this.geos = { 
+                    box: new THREE.BoxGeometry(1, 1, 1)
+                };
+
+                // Shared materials
+                this.mats = {
+                    glass: new THREE.MeshStandardMaterial({ 
+                        transparent: true, 
+                        opacity: 0.85,
+                        side: THREE.DoubleSide
+                    }),
+                    primary: new THREE.MeshStandardMaterial(),
+                    frame: new THREE.MeshStandardMaterial(),
+                    slab: new THREE.MeshStandardMaterial({ color: 0x0a0a0a }),
+                    ground: new THREE.MeshStandardMaterial({ 
+                        color: 0x1a1a1a,
+                        roughness: 0.9,
+                        metalness: 0.1
+                    })
+                };
+
+                this.meshes = [];
+            }
+
+            /**
+             * Properly dispose of all meshes and clear the scene
+             */
+            clear() {
+                this.meshes.forEach(mesh => {
+                    if (mesh.geometry) mesh.geometry.dispose();
+                    if (mesh.material && !mesh.material.shared) {
+                        mesh.material.dispose();
+                    }
+                    this.group.remove(mesh);
+                });
+                this.meshes = [];
+            }
+
+            /**
+             * Validate and clamp blueprint parameters to safe ranges
+             */
+            validateBlueprint(bp) {
+                bp.floors = Math.max(1, Math.min(VISUAL_CONSTANTS.MAX_FLOORS, Math.floor(bp.floors) || 45));
+                bp.width = Math.max(10, Math.min(VISUAL_CONSTANTS.MAX_WIDTH, bp.width || 55));
+                bp.depth = Math.max(10, Math.min(VISUAL_CONSTANTS.MAX_DEPTH, bp.depth || 35));
+                bp.floorH = Math.max(VISUAL_CONSTANTS.MIN_FLOOR_HEIGHT, Math.min(VISUAL_CONSTANTS.MAX_FLOOR_HEIGHT, bp.floorH || 3.2));
+                bp.genome = Array.isArray(bp.genome) ? bp.genome : [1.0, 0.8, 1.2, 0.9];
+                bp.primaryStep = Math.max(1, Math.floor(bp.primaryStep) || 5);
+                bp.lightDensity = Math.max(0, Math.min(1, bp.lightDensity || 0.1));
+                bp.floorJitter = Math.max(0, Math.min(1, bp.floorJitter || 0));
+                bp.facadeOffset = Math.max(0, Math.min(10, bp.facadeOffset || 1.8));
+                bp.mullionThick = Math.max(0.05, Math.min(1, bp.mullionThick || 0.2));
+                bp.twist = bp.twist || 0;
+                bp.taper = Math.max(0, Math.min(1, bp.taper || 0));
+                bp.ambient = Math.max(0, Math.min(2, bp.ambient || 0.6));
+                bp.exposure = Math.max(0, Math.min(3, bp.exposure || 1.3));
+                bp.metalness = Math.max(0, Math.min(1, bp.metalness || 0.4));
+                bp.roughness = Math.max(0, Math.min(1, bp.roughness || 0.3));
+                bp.groundSize = Math.max(0, bp.groundSize || 500);
+                
+                // Ensure colors are valid
+                bp.primaryColor = bp.primaryColor || "#e0e0e0";
+                bp.frameColor = bp.frameColor || "#333333";
+                bp.glassColor = bp.glassColor || "#4a6374";
+                bp.lightColor = bp.lightColor || "#fff5e6";
+                bp.skyColor = bp.skyColor || "#a5c7e3";
+                bp.groundColor = bp.groundColor || "#1a1a1a";
+                
+                return bp;
+            }
+
+            /**
+             * Compose transformation matrix (optimized for repeated use)
+             */
+            compose(x, y, z, rx, ry, rz, sx, sy, sz) {
+                this._p.set(x, y, z);
+                this._e.set(rx, ry, rz);
+                this._q.setFromEuler(this._e);
+                this._s.set(sx, sy, sz);
+                return this._m.compose(this._p, this._q, this._s);
+            }
+
+            /**
+             * Main construction method - builds tower from blueprint
+             */
+            construct(bp) {
+                this.clear();
+                bp = this.validateBlueprint(bp);
+                
+                // Set World Atmosphere
+                scene.background = new THREE.Color(bp.skyColor);
+                scene.fog = new THREE.Fog(bp.skyColor, 100, 1200);
+                ambient.intensity = bp.ambient;
+                sun.intensity = bp.exposure;
+
+                // Set Material Properties
+                this.mats.glass.color.set(bp.glassColor);
+                this.mats.primary.color.set(bp.primaryColor);
+                this.mats.frame.color.set(bp.frameColor);
+                this.mats.ground.color.set(bp.groundColor);
+                
+                [this.mats.glass, this.mats.primary, this.mats.frame].forEach(m => {
+                    m.metalness = bp.metalness;
+                    m.roughness = bp.roughness;
+                });
+
+                // Calculate grid divisions for facade pattern
+                const genomeSum = bp.genome.reduce((a, b) => a + b, 0);
+                const xGrid = Math.max(1, Math.round(bp.width / (genomeSum * 2)));
+                const zGrid = Math.max(1, Math.round(bp.depth / (genomeSum * 2)));
+                const nodesPerFloor = (xGrid * bp.genome.length * 2) + (zGrid * bp.genome.length * 2);
+
+                // Create instanced meshes for all building components
+                const iSlabs = new THREE.InstancedMesh(this.geos.box, this.mats.slab, bp.floors);
+                const iGlass = new THREE.InstancedMesh(this.geos.box, this.mats.glass, bp.floors);
+                const iPrimary = new THREE.InstancedMesh(this.geos.box, this.mats.primary, bp.floors * nodesPerFloor);
+                const iMullions = new THREE.InstancedMesh(this.geos.box, this.mats.frame, bp.floors * nodesPerFloor * 2);
+
+                // Per-instance colors for glass (internal lighting effect)
+                const glassColors = new Float32Array(bp.floors * 3);
+                const tempColor = new THREE.Color();
+
+                let pIdx = 0, mIdx = 0;
+                let totalNodes = 0;
+
+                // Generate each floor
+                for (let f = 0; f < bp.floors; f++) {
+                    const pct = f / bp.floors;
+                    const jitter = 1 + (Math.random() - 0.5) * bp.floorJitter;
+                    const taper = (1 - (pct * bp.taper)) * jitter;
+                    const rot = pct * bp.twist;
+                    const y = f * bp.floorH;
+
+                    const curW = bp.width * taper;
+                    const curD = bp.depth * taper;
+
+                    // Floor slab
+                    iSlabs.setMatrixAt(f, this.compose(
+                        0, y, 0, 0, rot, 0, 
+                        curW + VISUAL_CONSTANTS.SLAB_EXTRA_SIZE, 
+                        VISUAL_CONSTANTS.SLAB_HEIGHT, 
+                        curD + VISUAL_CONSTANTS.SLAB_EXTRA_SIZE
+                    ));
+
+                    // Glass curtain wall
+                    iGlass.setMatrixAt(f, this.compose(
+                        0, y + bp.floorH/2, 0, 0, rot, 0, 
+                        curW, bp.floorH, curD
+                    ));
+
+                    // Internal lighting logic
+                    const isLit = Math.random() < bp.lightDensity;
+                    tempColor.set(isLit ? bp.lightColor : bp.glassColor);
+                    glassColors[f * 3] = tempColor.r;
+                    glassColors[f * 3 + 1] = tempColor.g;
+                    glassColors[f * 3 + 2] = tempColor.b;
+
+                    // Build facade pattern on all four sides
+                    const sides = [
+                        { start: [-curW/2, curD/2], end: [curW/2, curD/2], ang: rot, dim: curW },
+                        { start: [curW/2, curD/2], end: [curW/2, -curD/2], ang: Math.PI/2 + rot, dim: curD },
+                        { start: [curW/2, -curD/2], end: [-curW/2, -curD/2], ang: Math.PI + rot, dim: curW },
+                        { start: [-curW/2, -curD/2], end: [-curW/2, curD/2], ang: -Math.PI/2 + rot, dim: curD }
+                    ];
+
+                    sides.forEach(side => {
+                        let offset = 0;
+                        const sideCount = side.dim === curW ? xGrid : zGrid;
+                        
+                        for (let p = 0; p < sideCount; p++) {
+                            for (let g = 0; g < bp.genome.length; g++) {
+                                const stepW = bp.genome[g] * (side.dim / (sideCount * genomeSum));
+                                const t = offset / side.dim;
+                                const px = side.start[0] + (side.end[0] - side.start[0]) * t;
+                                const pz = side.start[1] + (side.end[1] - side.start[1]) * t;
+
+                                const isPrimary = (p * bp.genome.length + g) % bp.primaryStep === 0;
+
+                                if (isPrimary) {
+                                    // Primary structural fins (pushed out)
+                                    iPrimary.setMatrixAt(pIdx++, this.compose(
+                                        px * (1 + bp.facadeOffset * VISUAL_CONSTANTS.FACADE_OFFSET_MULTIPLIER), 
+                                        y + bp.floorH/2, 
+                                        pz * (1 + bp.facadeOffset * VISUAL_CONSTANTS.FACADE_OFFSET_MULTIPLIER),
+                                        0, side.ang, 0,
+                                        bp.mullionThick * VISUAL_CONSTANTS.PRIMARY_WIDTH_MULTIPLIER, 
+                                        bp.floorH, 
+                                        bp.mullionThick * VISUAL_CONSTANTS.FACADE_DEPTH_MULTIPLIER * bp.facadeOffset
+                                    ));
+                                    totalNodes++;
+                                } else {
+                                    // Secondary vertical mullions
+                                    iMullions.setMatrixAt(mIdx++, this.compose(
+                                        px, y + bp.floorH/2, pz, 
+                                        0, side.ang, 0, 
+                                        bp.mullionThick, bp.floorH, bp.mullionThick
+                                    ));
+                                    totalNodes++;
+                                }
+
+                                // Horizontal transoms
+                                const tMid = (offset + stepW/2) / side.dim;
+                                iMullions.setMatrixAt(mIdx++, this.compose(
+                                    side.start[0] + (side.end[0] - side.start[0]) * tMid,
+                                    y + (bp.floorH * VISUAL_CONSTANTS.TRANSOM_HEIGHT_RATIO),
+                                    side.start[1] + (side.end[1] - side.start[1]) * tMid,
+                                    0, side.ang, 0, 
+                                    stepW, VISUAL_CONSTANTS.TRANSOM_HEIGHT, VISUAL_CONSTANTS.TRANSOM_DEPTH
+                                ));
+                                totalNodes++;
+
+                                offset += stepW;
+                            }
+                        }
+                    });
+                }
+
+                // Apply per-instance colors to glass
+                iGlass.instanceColor = new THREE.InstancedBufferAttribute(glassColors, 3);
+
+                // Enable shadows
+                iSlabs.castShadow = iSlabs.receiveShadow = true;
+                iPrimary.castShadow = iPrimary.receiveShadow = true;
+                iMullions.castShadow = true;
+                iGlass.receiveShadow = true;
+
+                // Add ground plane
+                if (bp.groundSize > 0) {
+                    const groundGeo = new THREE.PlaneGeometry(bp.groundSize, bp.groundSize);
+                    const ground = new THREE.Mesh(groundGeo, this.mats.ground);
+                    ground.rotation.x = -Math.PI / 2;
+                    ground.position.y = -0.5;
+                    ground.receiveShadow = true;
+                    this.group.add(ground);
+                    this.meshes.push(ground);
+                }
+
+                // Add all building meshes to scene
+                this.group.add(iSlabs, iGlass, iPrimary, iMullions);
+                this.meshes.push(iSlabs, iGlass, iPrimary, iMullions);
+                
+                this.updateCameraAndStats(bp, totalNodes);
+            }
+
+            /**
+             * Update camera position and display stats
+             */
+            updateCameraAndStats(bp, nodeCount) {
+                const buildH = bp.floors * bp.floorH;
+                const totalInstances = bp.floors * 2 + nodeCount;
+                
+                document.getElementById('factoryStats').innerHTML = `
+                    <strong>FABRICATION COMPLETE</strong><br>
+                    Floors: ${bp.floors} | Height: ${buildH.toFixed(1)}m<br>
+                    Footprint: ${bp.width.toFixed(1)}m × ${bp.depth.toFixed(1)}m<br>
+                    Instances: ${totalInstances.toLocaleString()}<br>
+                    Genome Pattern: [${bp.genome.map(v => v.toFixed(1)).join(', ')}]
+                `;
+                
+                camera.position.set(
+                    bp.width * VISUAL_CONSTANTS.CAMERA_DISTANCE_MULTIPLIER, 
+                    buildH * VISUAL_CONSTANTS.CAMERA_HEIGHT_RATIO, 
+                    bp.depth * VISUAL_CONSTANTS.CAMERA_DISTANCE_MULTIPLIER
+                );
+                controls.target.set(0, buildH * 0.4, 0);
+                controls.update();
+                
+                sun.position.set(
+                    bp.width * VISUAL_CONSTANTS.LIGHT_DISTANCE_MULTIPLIER, 
+                    buildH, 
+                    bp.depth * VISUAL_CONSTANTS.LIGHT_DISTANCE_MULTIPLIER
+                );
+            }
+        }
+
+        // ===== ENGINE INITIALIZATION =====
+        const scene = new THREE.Scene();
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        document.body.appendChild(renderer.domElement);
+
+        const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 1, 10000);
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+
+        const ambient = new THREE.AmbientLight(0xffffff, 0.3);
+        const sun = new THREE.DirectionalLight(0xffffff, 1.0);
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(VISUAL_CONSTANTS.SHADOW_MAP_SIZE, VISUAL_CONSTANTS.SHADOW_MAP_SIZE);
+        sun.shadow.camera.left = -200;
+        sun.shadow.camera.right = 200;
+        sun.shadow.camera.top = 200;
+        sun.shadow.camera.bottom = -200;
+        scene.add(ambient, sun);
+
+        const factory = new TowerFactory(scene);
+
+        // ===== UI HANDLERS =====
+        let rotationSpeed = 1.0;
+        let autoRotate = false;
+
+        const errorDisplay = document.getElementById('errorDisplay');
+        const showError = (msg) => {
+            errorDisplay.textContent = msg;
+            errorDisplay.style.display = 'block';
+            setTimeout(() => errorDisplay.style.display = 'none', 5000);
+        };
+
+        const execute = () => { 
+            try { 
+                const bp = JSON.parse(document.getElementById('blueprintInput').value);
+                factory.construct(bp);
+                errorDisplay.style.display = 'none';
+            } catch(e) { 
+                console.error(e);
+                showError(`ERROR: ${e.message}`);
+            } 
+        };
+
+        // Button handlers
+        document.getElementById('updateBtn').addEventListener('click', execute);
+
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            try {
+                const bp = JSON.parse(document.getElementById('blueprintInput').value);
+                const dataStr = JSON.stringify(bp, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+                const exportName = `monolith_blueprint_${Date.now()}.json`;
+                
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportName);
+                linkElement.click();
+            } catch(e) {
+                showError(`EXPORT ERROR: ${e.message}`);
+            }
+        });
+
+        document.getElementById('importBtn').addEventListener('click', () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = e => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = event => {
+                    try {
+                        const content = event.target.result;
+                        JSON.parse(content); // Validate
+                        document.getElementById('blueprintInput').value = content;
+                        execute();
+                    } catch(err) {
+                        showError(`IMPORT ERROR: Invalid JSON file`);
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        });
+
+        // Preset selector
+        document.getElementById('presetSelect').addEventListener('change', (e) => {
+            const presetName = e.target.value;
+            if (presetName && PRESETS[presetName]) {
+                document.getElementById('blueprintInput').value = JSON.stringify(PRESETS[presetName], null, 2);
+                execute();
+            }
+        });
+
+        // Animation controls
+        document.getElementById('autoRotate').addEventListener('change', (e) => {
+            autoRotate = e.target.checked;
+            controls.autoRotate = autoRotate;
+            controls.autoRotateSpeed = rotationSpeed;
+        });
+
+        document.getElementById('rotSpeed').addEventListener('input', (e) => {
+            rotationSpeed = parseFloat(e.target.value);
+            document.getElementById('rotSpeedVal').textContent = rotationSpeed.toFixed(1);
+            controls.autoRotateSpeed = rotationSpeed;
+        });
+
+        // Time of day control
+        document.getElementById('timeOfDay').addEventListener('input', (e) => {
+            const hour = parseFloat(e.target.value);
+            document.getElementById('timeVal').textContent = Math.floor(hour);
+            
+            // Calculate sun position based on time
+            const angle = (hour / 24) * Math.PI * 2 - Math.PI / 2;
+            const distance = 500;
+            sun.position.set(
+                Math.cos(angle) * distance,
+                Math.sin(angle) * distance * 0.5 + 200,
+                distance
+            );
+            
+            // Adjust sun intensity based on time
+            const intensity = Math.max(0.2, Math.sin((hour / 24) * Math.PI * 2 - Math.PI / 2) * 0.5 + 0.5) * 1.5;
+            sun.intensity = intensity;
+            
+            // Adjust ambient based on time
+            ambient.intensity = Math.max(0.2, intensity * 0.4);
+        });
+
+        // Window resize handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Initial execution
+        execute();
+
+        // Animation loop
+        function animate() { 
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Expose factory for debugging
+        window.factory = factory;
+        window.THREE = THREE;
+    </script>
+</body>
+</html>
