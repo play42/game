@@ -140,11 +140,14 @@
             <div class="label">QUICK PRESETS</div>
             <select id="presetSelect">
                 <option value="">-- Select Preset --</option>
-                <option value="classic">Classic Tower</option>
-                <option value="twisted">Twisted Spire</option>
-                <option value="pyramid">Pyramid</option>
-                <option value="cyberpunk">Cyberpunk Mega</option>
-                <option value="organic">Organic Form</option>
+                <option value="onewtc">One World Trade Center</option>
+                <option value="willis">Willis Tower (Chicago)</option>
+                <option value="shanghai">Shanghai Tower</option>
+                <option value="empire">Empire State Building</option>
+                <option value="shard">The Shard (London)</option>
+                <option value="seagram">Seagram Building</option>
+                <option value="park432">432 Park Avenue</option>
+                <option value="burj">Burj Khalifa</option>
             </select>
             
             <div class="control-group" style="margin-top: 20px;">
@@ -194,55 +197,101 @@
         };
 
         const PRESETS = {
-            classic: {
-                floors: 45, width: 55, depth: 35, floorH: 3.2,
-                genome: [1.0, 0.8, 1.2, 0.9], primaryStep: 5,
-                primaryColor: "#e0e0e0", frameColor: "#333333",
-                glassColor: "#4a6374", lightColor: "#fff5e6",
-                lightDensity: 0.1, floorJitter: 0, facadeOffset: 1.8,
-                mullionThick: 0.2, twist: 0, taper: 0,
-                skyColor: "#a5c7e3", ambient: 0.6, exposure: 1.3,
-                metalness: 0.4, roughness: 0.3
+            // One World Trade Center - 541m, 104 floors (2014)
+            // Modern glass skyscraper with subtle taper and steel frame
+            onewtc: {
+                floors: 104, width: 63, depth: 63, floorH: 4.0,
+                genome: [1.0, 1.0, 1.0, 1.0], primaryStep: 8,
+                primaryColor: "#d4d4d4", frameColor: "#8a9aa0",
+                glassColor: "#b0c4d0", lightColor: "#fff8e6",
+                lightDensity: 0.15, floorJitter: 0, facadeOffset: 1.2,
+                mullionThick: 0.15, twist: 0, taper: 0.25,
+                skyColor: "#87ceeb", ambient: 0.65, exposure: 1.4,
+                metalness: 0.5, roughness: 0.2, groundSize: 600, groundColor: "#2a2a2a"
             },
-            twisted: {
-                floors: 60, width: 40, depth: 40, floorH: 3.0,
-                genome: [1.0, 1.0, 1.0, 1.0], primaryStep: 4,
-                primaryColor: "#d0d0d0", frameColor: "#222222",
-                glassColor: "#2a4a5a", lightColor: "#ffe6cc",
-                lightDensity: 0.2, floorJitter: 0.05, facadeOffset: 2.0,
-                mullionThick: 0.15, twist: Math.PI * 0.5, taper: 0.1,
-                skyColor: "#8ab4d4", ambient: 0.5, exposure: 1.4,
-                metalness: 0.6, roughness: 0.2
+            // Willis Tower (Sears Tower) - 442m, 108 floors (1973)
+            // Bundled tube design with black aluminum and bronze-tinted glass
+            willis: {
+                floors: 108, width: 68, depth: 68, floorH: 3.8,
+                genome: [1.2, 0.8, 1.2, 0.8], primaryStep: 6,
+                primaryColor: "#1a1a1a", frameColor: "#0a0a0a",
+                glassColor: "#3a2a1a", lightColor: "#ffedd9",
+                lightDensity: 0.08, floorJitter: 0, facadeOffset: 1.5,
+                mullionThick: 0.2, twist: 0, taper: 0.15,
+                skyColor: "#6a9bd4", ambient: 0.55, exposure: 1.35,
+                metalness: 0.7, roughness: 0.3, groundSize: 500, groundColor: "#1a1a1a"
             },
-            pyramid: {
-                floors: 50, width: 80, depth: 80, floorH: 3.5,
-                genome: [1.2, 0.9, 1.0, 0.8], primaryStep: 6,
-                primaryColor: "#c9b896", frameColor: "#3a3020",
-                glassColor: "#3a5a7a", lightColor: "#fff8e0",
-                lightDensity: 0.05, floorJitter: 0, facadeOffset: 1.5,
-                mullionThick: 0.25, twist: 0, taper: 0.8,
-                skyColor: "#e8d4a0", ambient: 0.7, exposure: 1.5,
-                metalness: 0.3, roughness: 0.5
+            // Shanghai Tower - 632m, 128 floors (2015)
+            // Twisted cylindrical form with double-skin glass facade
+            shanghai: {
+                floors: 128, width: 60, depth: 60, floorH: 4.2,
+                genome: [1.1, 0.9, 1.0, 1.0], primaryStep: 7,
+                primaryColor: "#e8e8e8", frameColor: "#4a5a6a",
+                glassColor: "#c0d4e0", lightColor: "#fff5e0",
+                lightDensity: 0.12, floorJitter: 0, facadeOffset: 1.4,
+                mullionThick: 0.18, twist: Math.PI * 0.3, taper: 0.2,
+                skyColor: "#9ec8e8", ambient: 0.6, exposure: 1.45,
+                metalness: 0.55, roughness: 0.25, groundSize: 650, groundColor: "#2a2a2a"
             },
-            cyberpunk: {
-                floors: 70, width: 50, depth: 30, floorH: 2.8,
-                genome: [1.5, 0.6, 1.2, 0.8, 1.0, 0.7], primaryStep: 3,
-                primaryColor: "#0a0a0a", frameColor: "#00ffff",
-                glassColor: "#1a0033", lightColor: "#ff00ff",
-                lightDensity: 0.3, floorJitter: 0.15, facadeOffset: 2.5,
-                mullionThick: 0.1, twist: Math.PI * 0.25, taper: 0.05,
-                skyColor: "#0a0a1a", ambient: 0.3, exposure: 1.0,
-                metalness: 0.8, roughness: 0.1
+            // Empire State Building - 381m, 102 floors (1931)
+            // Art Deco limestone facade with aluminum and steel details
+            empire: {
+                floors: 102, width: 70, depth: 50, floorH: 3.6,
+                genome: [1.0, 0.9, 1.1, 0.8], primaryStep: 5,
+                primaryColor: "#c9b896", frameColor: "#8a7a5a",
+                glassColor: "#6a5a4a", lightColor: "#ffeed9",
+                lightDensity: 0.06, floorJitter: 0, facadeOffset: 1.8,
+                mullionThick: 0.22, twist: 0, taper: 0.3,
+                skyColor: "#b8d4e8", ambient: 0.7, exposure: 1.5,
+                metalness: 0.25, roughness: 0.6, groundSize: 550, groundColor: "#3a3a3a"
             },
-            organic: {
-                floors: 55, width: 45, depth: 45, floorH: 3.0,
-                genome: [1.3, 0.7, 1.5, 0.6, 1.1, 0.9], primaryStep: 7,
-                primaryColor: "#f0f0e8", frameColor: "#4a3020",
-                glassColor: "#7a9a6a", lightColor: "#fffae0",
-                lightDensity: 0.12, floorJitter: 0.2, facadeOffset: 1.6,
-                mullionThick: 0.18, twist: Math.PI * 0.15, taper: 0.15,
-                skyColor: "#c8e4f0", ambient: 0.65, exposure: 1.35,
-                metalness: 0.2, roughness: 0.6
+            // The Shard - 310m, 95 floors (2012)
+            // Pyramidal glass tower with irregular facade pattern
+            shard: {
+                floors: 95, width: 55, depth: 55, floorH: 3.3,
+                genome: [1.0, 1.0, 1.0], primaryStep: 9,
+                primaryColor: "#e0e0e0", frameColor: "#b0b0b0",
+                glassColor: "#a8c4d8", lightColor: "#fff8f0",
+                lightDensity: 0.14, floorJitter: 0, facadeOffset: 1.0,
+                mullionThick: 0.12, twist: 0, taper: 0.75,
+                skyColor: "#a5b8c8", ambient: 0.6, exposure: 1.3,
+                metalness: 0.65, roughness: 0.15, groundSize: 500, groundColor: "#2a2a2a"
+            },
+            // Seagram Building - 157m, 38 floors (1958)
+            // International Style with bronze I-beams and amber glass
+            seagram: {
+                floors: 38, width: 52, depth: 26, floorH: 4.2,
+                genome: [1.0, 1.0], primaryStep: 4,
+                primaryColor: "#7a5a3a", frameColor: "#5a4a2a",
+                glassColor: "#4a3a2a", lightColor: "#ffe8cc",
+                lightDensity: 0.1, floorJitter: 0, facadeOffset: 1.3,
+                mullionThick: 0.16, twist: 0, taper: 0,
+                skyColor: "#7a9ac4", ambient: 0.65, exposure: 1.4,
+                metalness: 0.8, roughness: 0.25, groundSize: 400, groundColor: "#3a3a3a"
+            },
+            // 432 Park Avenue - 426m, 96 floors (2015)
+            // Minimalist concrete grid with uniform window openings
+            park432: {
+                floors: 96, width: 28, depth: 28, floorH: 3.9,
+                genome: [1.0, 1.0, 1.0, 1.0], primaryStep: 6,
+                primaryColor: "#f0f0f0", frameColor: "#d0d0d0",
+                glassColor: "#8a8a8a", lightColor: "#fff8e6",
+                lightDensity: 0.18, floorJitter: 0, facadeOffset: 0.8,
+                mullionThick: 0.25, twist: 0, taper: 0,
+                skyColor: "#94b4d4", ambient: 0.6, exposure: 1.35,
+                metalness: 0.3, roughness: 0.4, groundSize: 450, groundColor: "#1a1a1a"
+            },
+            // Burj Khalifa - 828m, 163 floors (2010)
+            // Y-shaped plan with setbacks and aluminum/glass cladding
+            burj: {
+                floors: 163, width: 75, depth: 75, floorH: 4.5,
+                genome: [1.2, 0.8, 1.0, 0.9, 1.1], primaryStep: 8,
+                primaryColor: "#d8d8d8", frameColor: "#a8a8a8",
+                glassColor: "#c0ccd8", lightColor: "#fff5e0",
+                lightDensity: 0.1, floorJitter: 0, facadeOffset: 1.4,
+                mullionThick: 0.14, twist: Math.PI * 0.08, taper: 0.55,
+                skyColor: "#d4e4f4", ambient: 0.7, exposure: 1.55,
+                metalness: 0.5, roughness: 0.2, groundSize: 800, groundColor: "#2a2a2a"
             }
         };
 
